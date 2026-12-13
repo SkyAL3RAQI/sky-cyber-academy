@@ -792,8 +792,11 @@ export default function OperatingSystemsPage() {
   const isDone = completed.includes(lessonKey);
   const totalLessons = sections.reduce((sum, item) => sum + item.lessons.length, 0);
   const progress = Math.round((completed.length / totalLessons) * 100);
-  const quiz = lesson.quiz || [];
-  const correct = quiz.filter((q, i) => answers[`${lessonKey}-${i}`] === q[2]).length;
+ const quiz = "quiz" in lesson ? lesson.quiz || [] : [];
+const correct = quiz.filter(
+  (q: (string | number | string[])[], i: number) =>
+    answers[`${lessonKey}-${i}`] === q[2]
+).length;
 
   function selectLesson(s: number, l: number) {
     setSectionIndex(s);
@@ -952,7 +955,7 @@ export default function OperatingSystemsPage() {
                 القسم {sectionIndex + 1} · الدرس {lessonIndex + 1}
               </span>
               <span className="text-xs text-slate-400">
-                {lesson.time || "درس تعليمي"}
+                {"time" in lesson ? lesson.time || "درس تعليمي" : "درس تعليمي"}
               </span>
             </div>
 
@@ -991,7 +994,7 @@ export default function OperatingSystemsPage() {
                     <div key={i}>
                       <p className="font-bold mb-3">{i + 1}. {q[0]}</p>
                       <div className="grid gap-2">
-                        {q[1].map((option, j) => {
+                        {(q[1] as string[]).map((option: string, j: number) => {
                           const chosen = answers[`${lessonKey}-${i}`] === j;
                           const correctAnswer = q[2] === j;
                           const reveal = showResult;
@@ -1026,7 +1029,7 @@ export default function OperatingSystemsPage() {
                 <div className="flex flex-wrap items-center gap-3 mt-6">
                   <button
                     onClick={() => setShowResult(true)}
-                    disabled={quiz.some((_, i) => answers[`${lessonKey}-${i}`] === undefined)}
+                    disabled={quiz.some((_: unknown, i: number) => answers[`${lessonKey}-${i}`] === undefined)}
                     className="bg-sky-500 disabled:opacity-40 text-white px-5 py-3 rounded-xl font-bold"
                   >
                     تصحيح الإجابات
